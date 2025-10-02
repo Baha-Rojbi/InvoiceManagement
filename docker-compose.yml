@@ -1,0 +1,94 @@
+services:
+  # SQL Server Database
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: invoice-management-db
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong@Passw0rd123
+      - MSSQL_PID=Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+      - ./init-db:/docker-entrypoint-initdb.d
+    networks:
+      - invoice-network
+    restart: unless-stopped
+
+  # Database Admin UI (phpMyAdmin equivalent for SQL Server)
+  adminer:
+    image: adminer:latest
+    container_name: invoice-management-db-ui
+    ports:
+      - "8080:8080"
+    networks:
+      - invoice-network
+    depends_on:
+      - sqlserver
+    restart: unless-stopped
+
+  # Backend API
+  backend:
+    build:
+      context: .
+      dockerfile: InvoiceManagement.Server/Dockerfile
+    container_name: invoice-management-api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=InvoiceManagementDb;User Id=sa;Password=YourStrong@Passw0rd123;TrustServerCertificate=true;MultipleActiveResultSets=true
+    ports:
+      - "5000:8080"
+      - "5001:8081"
+    volumes:
+      - ./Documents:/app/Documents
+    networks:
+      - invoice-network
+    depends_on:
+      - sqlserver
+    restart: unless-stopped
+
+  # Frontend (Development)
+  frontend-dev:
+    build:
+      context: ./invoicemanagement.client
+      dockerfile: Dockerfile
+      target: development
+    container_name: invoice-management-frontend-dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./invoicemanagement.client:/app
+      - /app/node_modules
+    networks:
+      - invoice-network
+    depends_on:
+      - backend
+    restart: unless-stopped
+    profiles:
+      - dev
+
+  # Frontend (Production)
+  frontend-prod:
+    build:
+      context: ./invoicemanagement.client
+      dockerfile: Dockerfile
+      target: production
+    container_name: invoice-management-frontend-prod
+    ports:
+      - "3000:80"
+    networks:
+      - invoice-network
+    depends_on:
+      - backend
+    restart: unless-stopped
+    profiles:
+      - prod
+
+volumes:
+  sqlserver_data:
+
+networks:
+  invoice-network:
+    driver: bridge

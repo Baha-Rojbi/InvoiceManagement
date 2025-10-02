@@ -2,7 +2,7 @@ import axios from 'axios';
 import { sessionAuthService } from '../sessionAuthService';
 
 // Create axios instance with default config
-const apiBaseURL = 'http://localhost:5274/api';
+const apiBaseURL = 'http://localhost:5000/api';
 console.log('🔐 SessionAPI: Creating axios instance with baseURL:', apiBaseURL);
 
 export const sessionApi = axios.create({

@@ -1,7 +1,7 @@
 import axios, { AxiosError } from 'axios';
 import { OcrResult, Invoice } from '../types/interfaces';
 
-const API_URL = 'http://localhost:5274/api/invoices';
+const API_URL = 'http://localhost:5000/api/invoices';
 
 export const invoiceService = {
     uploadAndProcess: async (file: File): Promise<OcrResult> => {

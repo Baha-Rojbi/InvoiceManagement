@@ -1,6 +1,6 @@
 import { InvoiceStatus } from '../../types/enums';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5274';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 export class InvoiceWorkflowApi {
   private static async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {

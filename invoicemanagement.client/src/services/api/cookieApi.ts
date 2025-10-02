@@ -2,7 +2,7 @@ import axios from 'axios';
 import { cookieAuthService } from '../cookieAuthService';
 
 // Create axios instance with default config for cookie authentication
-const apiBaseURL = 'http://localhost:5274/api';
+const apiBaseURL = 'http://localhost:5000/api';
 console.log('🔐 CookieAPI: Creating axios instance with baseURL:', apiBaseURL);
 
 export const cookieApi = axios.create({
